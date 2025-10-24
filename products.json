@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "name": "Klasik Deri Kayış Saat",
+    "price": 1750,
+    "image": "https://via.placeholder.com/300x200?text=⌚+Klasik+Deri+Saat"
+  },
+  {
+    "id": 2,
+    "name": "Spor Kronograf Saat",
+    "price": 2290,
+    "image": "https://via.placeholder.com/300x200?text=⌚+Spor+Kronograf"
+  },
+  {
+    "id": 3,
+    "name": "Orta Boy Valiz",
+    "price": 1290,
+    "image": "https://via.placeholder.com/300x200?text=🧳+Orta+Boy+Valiz"
+  },
+  {
+    "id": 4,
+    "name": "Büyük Boy Valiz Seti",
+    "price": 3990,
+    "image": "https://via.placeholder.com/300x200?text=🧳+Büyük+Valiz+Seti"
+  },
+  {
+    "id": 5,
+    "name": "Oltu Taşı Tespih",
+    "price": 890,
+    "image": "https://via.placeholder.com/300x200?text=📿+Oltu+Tespih"
+  },
+  {
+    "id": 6,
+    "name": "2025 Ev Forması",
+    "price": 1690,
+    "image": "https://via.placeholder.com/300x200?text=🎽+2025+Ev+Forması"
+  }
+]

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Paneli | Adnan Kaplan Ticaret</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f9f6f2;
+      margin: 0;
+      color: #111;
+    }
+
+    header {
+      background-color: #A3562B;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      color: #A3562B;
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+    }
+
+    button {
+      background-color: #A3562B;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-weight: 500;
+    }
+
+    button:hover {
+      background-color: #8b4524;
+    }
+
+    .login-box {
+      text-align: center;
+      padding: 40px;
+    }
+
+    .login-box input {
+      max-width: 280px;
+      margin: 8px auto;
+      display: block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 25px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #A3562B;
+      color: white;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f3f3f3;
+    }
+
+    .actions button {
+      margin: 0 2px;
+      font-size: 14px;
+      padding: 6px 10px;
+    }
+
+    .actions .edit {
+      background-color: #38bdf8;
+    }
+
+    .actions .edit:hover {
+      background-color: #0ea5e9;
+    }
+
+    .actions .delete {
+      background-color: #ef4444;
+    }
+
+    .actions .delete:hover {
+      background-color: #dc2626;
+    }
+
+    .success, .error {
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      text-align: center;
+      font-weight: 500;
+      display: none;
+    }
+
+    .success { background-color: #bbf7d0; color: #166534; }
+    .error { background-color: #fecaca; color: #991b1b; }
+
+  </style>
+</head>
+<body>
+  <header>Adnan Kaplan Ticaret – Yönetim Paneli</header>
+
+  <!-- Login Section -->
+  <div class="container" id="loginSection">
+    <div class="login-box">
+      <h2>Giriş Yap</h2>
+      <input type="text" id="username" placeholder="Kullanıcı Adı" />
+      <input type="password" id="password" placeholder="Şifre" />
+      <button onclick="login()">Giriş</button>
+      <p id="loginError" class="error" style="display:none;">Kullanıcı adı veya şifre hatalı!</p>
+    </div>
+  </div>
+
+  <!-- Admin Panel -->
+  <div class="container" id="adminSection" style="display:none;">
+    <h2>Ürün Yönetimi</h2>
+
+    <div class="success" id="successMsg"></div>
+    <div class="error" id="errorMsg"></div>
+
+    
+  <input type="text" id="productName" placeholder="Ürün Adı" />
+  <input type="number" id="productPrice" placeholder="Fiyat (₺)" />
+  <input type="file" id="productImageFile" accept="image/*" />
+  <button onclick="addProduct()">+ Ürün Ekle</button>
+
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Ürün Adı</th>
+          <th>Fiyat</th>
+          <th>İşlemler</th>
+        </tr>
+      </thead>
+      <tbody id="productTable">
+        <tr><td colspan="4">Ürünler yükleniyor...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    const API_URL = "/api/products";
+    const USERNAME = "admin";
+    const PASSWORD = "1234";
+    let products = [];
+
+    const successMsg = document.getElementById("successMsg");
+    const errorMsg = document.getElementById("errorMsg");
+
+    // Bildirim gösterme
+    function showMessage(type, text) {
+      const box = type === "success" ? successMsg : errorMsg;
+      box.textContent = text;
+      box.style.display = "block";
+      setTimeout(() => { box.style.display = "none"; }, 3000);
+    }
+
+    // Giriş işlemi
+    function login() {
+      const user = document.getElementById("username").value;
+      const pass = document.getElementById("password").value;
+      if (user === USERNAME && pass === PASSWORD) {
+        document.getElementById("loginSection").style.display = "none";
+        document.getElementById("adminSection").style.display = "block";
+        loadProducts();
+      } else {
+        document.getElementById("loginError").style.display = "block";
+      }
+    }
+
+    // Ürünleri getir
+    function loadProducts() {
+      fetch(API_URL)
+        .then(res => res.json())
+        .then(data => {
+          products = data;
+          renderProducts();
+        })
+        .catch(() => showMessage("error", "Ürünler yüklenemedi."));
+    }
+
+    // Tabloyu güncelle
+    function renderProducts() {
+      const tbody = document.getElementById("productTable");
+      tbody.innerHTML = "";
+      products.forEach(p => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${p.id}</td>
+          <td>${p.name}</td>
+          <td>${p.price} ₺</td>
+          <td class="actions">
+            <button class="edit" onclick="editProduct(${p.id})">Düzenle</button>
+            <button class="delete" onclick="deleteProduct(${p.id})">Sil</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Ürün ekle
+    function addProduct() {
+      const name = document.getElementById("productName").value.trim();
+      const price = document.getElementById("productPrice").value.trim();
+      const file = document.getElementById("productImageFile").files[0];
+
+      if (!name || !price) return showMessage("error", "Ürün adı ve fiyatı zorunlu!");
+
+      const formData = new FormData();
+      formData.append("name", name);
+      formData.append("price", price);
+      if (file) formData.append("image", file);
+
+      etch(API_URL, {
+      method: "POST",
+      body: formData,
+  })
+      .then((res) => res.json())
+      .then(() => {
+      showMessage("success", "Ürün eklendi!");
+      clearForm();
+      loadProducts();
+    })
+      .catch(() => showMessage("error", "Ürün eklenemedi."));
+}
+
+
+    // Ürün sil
+    function deleteProduct(id) {
+      if (!confirm("Silmek istediğine emin misin?")) return;
+      fetch(`${API_URL}/${id}`, { method: "DELETE" })
+        .then(() => {
+          showMessage("success", "Ürün silindi!");
+          loadProducts();
+        })
+        .catch(() => showMessage("error", "Silme işlemi başarısız."));
+    }
+
+    // Ürün düzenle
+    function editProduct(id) {
+      const p = products.find(x => x.id === id);
+      const newName = prompt("Yeni ürün adı:", p.name);
+      const newPrice = prompt("Yeni fiyat (₺):", p.price);
+      if (newName && newPrice) {
+        fetch(`${API_URL}/${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: newName, price: parseFloat(newPrice) }),
+        })
+          .then(() => {
+            showMessage("success", "Ürün güncellendi!");
+            loadProducts();
+          })
+          .catch(() => showMessage("error", "Güncelleme hatası."));
+      }
+    }
+
+    function clearForm() {
+      document.getElementById("productName").value = "";
+      document.getElementById("productPrice").value = "";
+      document.getElementById("productImage").value = "";
+    }
+  </script>
+</body>
+</html>
